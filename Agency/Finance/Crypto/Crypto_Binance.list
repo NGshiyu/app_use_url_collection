@@ -1,0 +1,57 @@
+# Binance rules for Loon
+# Card: original Visa EEA card closed 2023-12-20. 2026 press reports a Mastercard relaunch in Brazil, CIS and
+# some African markets, but Binance publishes no country list and none was confirmed for your regions.
+# Wildcard lines replaced with explicit DOMAIN-SUFFIX: Loon docs only document a leading *
+# for DOMAIN-WILDCARD (e.g. *.example.com). TLDs sourced from v2fly domain-list-community.
+
+DOMAIN-SUFFIX,binance.com
+# [community] v2fly domain-list binance TLDs (replaces DOMAIN-WILDCARD,binance.* / *.binance.*)
+DOMAIN-SUFFIX,binance.cc
+DOMAIN-SUFFIX,binance.charity
+DOMAIN-SUFFIX,binance.cloud
+DOMAIN-SUFFIX,binance.co
+DOMAIN-SUFFIX,binance.info
+DOMAIN-SUFFIX,binance.me
+DOMAIN-SUFFIX,binance.net
+DOMAIN-SUFFIX,binance.org
+DOMAIN-SUFFIX,binance.us
+DOMAIN-SUFFIX,binance.vision
+# [community] Chinese mirror domains (replaces DOMAIN-WILDCARD,binancezh.* / *.binancezh.*)
+DOMAIN-SUFFIX,binancezh.be
+DOMAIN-SUFFIX,binancezh.biz
+DOMAIN-SUFFIX,binancezh.cc
+DOMAIN-SUFFIX,binancezh.co
+DOMAIN-SUFFIX,binancezh.com
+DOMAIN-SUFFIX,binancezh.info
+DOMAIN-SUFFIX,binancezh.ink
+DOMAIN-SUFFIX,binancezh.kim
+DOMAIN-SUFFIX,binancezh.link
+DOMAIN-SUFFIX,binancezh.live
+DOMAIN-SUFFIX,binancezh.mobi
+DOMAIN-SUFFIX,binancezh.net
+DOMAIN-SUFFIX,binancezh.pro
+DOMAIN-SUFFIX,binancezh.sh
+DOMAIN-SUFFIX,binancezh.top
+# [community] static assets / CDN
+DOMAIN-SUFFIX,bnbstatic.com
+# [community]
+DOMAIN-SUFFIX,bntrace.com
+# [community] app API
+DOMAIN-SUFFIX,bsappapi.com
+# [community] exchange SaaS backend
+DOMAIN-SUFFIX,saasexch.com
+# [community]
+DOMAIN-SUFFIX,saasexch.cc
+# [community]
+DOMAIN-SUFFIX,binanceapi.com
+# [community]
+DOMAIN-SUFFIX,binancecnt.com
+# [community] blackmatrix7
+DOMAIN-SUFFIX,binancefuture.com
+# Related but NOT owned by Binance (enable only if you use them):
+# BNB Chain: community-driven, listed by v2fly under binance
+#DOMAIN-SUFFIX,bnbchain.org
+# Removed: bsc.news (independent media), trustwallet.com (no longer Binance-owned since 2025-05-15)
+# UNVERIFIED:
+# docs use pay.binance.com / merchant.binance.com
+DOMAIN-SUFFIX,binancepay.com
