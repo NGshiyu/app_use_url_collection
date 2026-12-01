@@ -65,3 +65,6 @@ DOMAIN-SUFFIX,amap.com
 
 # SNTP
 DOMAIN-KEYWORD,sntp
+
+# Douyin
+DOMAIN-SUFFIX,douyin.com
