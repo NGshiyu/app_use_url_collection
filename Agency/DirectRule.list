@@ -69,6 +69,8 @@ DOMAIN-KEYWORD,sntp
 # Douyin
 DOMAIN-SUFFIX,douyin.com
 
-
 # xiaohongshu
 DOMAIN-SUFFIX,xiaohongshu.com
+
+# zhihu
+DOMAIN-SUFFIX,zhihu.com
