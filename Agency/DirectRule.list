@@ -74,3 +74,7 @@ DOMAIN-SUFFIX,xiaohongshu.com
 
 # zhihu
 DOMAIN-SUFFIX,zhihu.com
+
+# 微信图片
+# 微信海外边缘节点（腾讯云 AS132203，如 43.135/43.129），直连避免走代理后 QUIC 被订阅 block-quic 拦截
+IP-ASN,132203,DIRECT,no-resolve
