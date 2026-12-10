@@ -4,6 +4,8 @@
 # Interactive Brokers (盈透证券 / IBKR)
 # ============================================================
 DOMAIN-WILDCARD,*interactivebrokers*
+DOMAIN-SUFFIX,interactivebrokers.com
+DOMAIN-SUFFIX,interactivebrokers.com.hk
 DOMAIN-SUFFIX,ibkr.com
 DOMAIN-SUFFIX,ibllc.com
 DOMAIN-SUFFIX,ibcdn.com
