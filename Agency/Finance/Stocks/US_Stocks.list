@@ -1,0 +1,22 @@
+# US Stocks rules for Loon
+
+# ============================================================
+# Interactive Brokers (盈透证券 / IBKR)
+# ============================================================
+DOMAIN-WILDCARD,*interactivebrokers*
+DOMAIN-SUFFIX,ibkr.com
+DOMAIN-SUFFIX,ibllc.com
+DOMAIN-SUFFIX,ibcdn.com
+DOMAIN-SUFFIX,iblink.com
+
+# ============================================================
+# Charles Schwab (嘉信理财)
+# ============================================================
+DOMAIN-WILDCARD,*schwab*
+DOMAIN-WILDCARD,*thinkorswim*
+DOMAIN-SUFFIX,tdameritrade.com
+
+# ============================================================
+# Firstrade (第一证券)
+# ============================================================
+DOMAIN-WILDCARD,*firstrade*

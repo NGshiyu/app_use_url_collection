@@ -5,18 +5,9 @@ DOMAIN-KEYWORD,persona.com
 # google
 DOMAIN-KEYWORD,google
 
-# 盈透证券Interactivebrokers
-DOMAIN-SUFFIX,ibllc.com
-DOMAIN-SUFFIX,ibkr.com
-DOMAIN-KEYWORD,interactivebrokers
-
 # t-mobile
 DOMAIN-SUFFIX,t-mobile.com
 DOMAIN-KEYWORD,tmobile
-
-# FirstTrade
-DOMAIN-SUFFIX,firstrade.com
-
 
 # Apple Components
 DOMAIN-SUFFIX,podcasts.apple.com
