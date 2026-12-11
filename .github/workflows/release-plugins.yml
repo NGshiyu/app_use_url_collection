@@ -41,7 +41,9 @@ jobs:
               names = set()
               if root.is_symlink():
                   raise ValueError("Plugins must not be a symlink")
-              for directory, _, filenames in os.walk(root, followlinks=False):
+              def walk_error(error):
+                  raise error
+              for directory, _, filenames in os.walk(root, followlinks=False, onerror=walk_error):
                   for filename in sorted(filenames):
                       path = Path(directory) / filename
                       if path.suffix not in {".plugin", ".lpx"} or path.is_symlink() or not path.is_file():
@@ -80,6 +82,14 @@ jobs:
                           run.assert_not_called()
 
                       rejects()
+                      with patch("os.scandir", side_effect=PermissionError("unreadable")):
+                          try:
+                              release(root, "test", "commit")
+                          except PermissionError:
+                              pass
+                          else:
+                              raise AssertionError("Directory scan failure ignored")
+                      run.assert_not_called()
                       (root / "one.plugin").write_text("one")
                       (root / "nested").mkdir()
                       (root / "nested" / "two.lpx").write_text("two")
