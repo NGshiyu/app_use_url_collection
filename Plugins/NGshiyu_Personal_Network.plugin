@@ -51,16 +51,17 @@ DOMAIN-SUFFIX,dingtalk.com,DIRECT
 IP-CIDR,47.102.125.34/24,DIRECT
 DOMAIN-SUFFIX,alibaba-inc.com,DIRECT
 
-# Cloudflare的指定规则
-DOMAIN-SUFFIX,cloudflare-dns.com,✋美国手动策略
-DOMAIN-SUFFIX,dns.google,✋美国手动策略
-DOMAIN,dns.quad9.net,✋美国手动策略
-
 # DOMAIN-SUFFIX,icloud.com,DIRECT
 ##中银香港 BOCHK
 DOMAIN-SUFFIX,bochk.com,DIRECT
 ##ICBC 工银亚洲
 DOMAIN-SUFFIX,icbc.com.cn,DIRECT
+
+
+# Cloudflare的指定规则
+DOMAIN-SUFFIX,cloudflare-dns.com,✋美国手动策略
+DOMAIN-SUFFIX,dns.google,✋美国手动策略
+DOMAIN,dns.quad9.net,✋美国手动策略
 # 先匹配 .hk 域名
 DOMAIN-SUFFIX,hk,香港时延优选
 
