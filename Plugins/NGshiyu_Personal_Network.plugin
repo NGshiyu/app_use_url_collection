@@ -1,10 +1,13 @@
 #!name = 拾瑜的个人网络配置
-#!desc = 草案：集中维护 Claude、B站的指定 DNS，以及 Pinnace 的 MitM 排除；启用前核对各设备差异。
+#!desc = 集中维护Host、指定 DNS，以及 MitM 排除；启用前核对各设备差异。
 #!author = NGshiyu
-#!author = Loon
 #!homepage = https://github.com/NGshiyu/app_use_url_collection/blob/main/Plugins/NGshiyu_Personal_Network.plugin
 #!icon = https://avatars.githubusercontent.com/u/87455554
-
+#!openUrl = https://loon-plugins.vercel.app
+#!tag = NGshiyu,Config
+#!system = iOS,iPadOS,macOS
+#!loon_version = 3.5.4(1028)
+#!date = 2026-12-12
 
 # 文档：https://nsloon.app/docs/Plugin/
 # 状态：仅生成草案，尚未接入主配置，也未在 Loon 中验证。
