@@ -1,5 +1,5 @@
 #!name = 拾瑜的个人网络配置
-#!desc = 集中维护Host、指定DNS，以及MitM排除；启用前核对各设备差异。
+#!desc = 集中维护Host、指定DNS，Rule以及MitM。
 #!author = NGshiyu[https://github.com/NGshiyu]
 #!homepage = https://github.com/NGshiyu/app_use_url_collection
 #!icon = https://avatars.githubusercontent.com/u/87455554
