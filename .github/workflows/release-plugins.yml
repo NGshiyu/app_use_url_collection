@@ -20,57 +20,97 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Validate and publish plugins
-        shell: bash
+        with:
+          persist-credentials: false
+      - name: Check and release plugins
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
+        shell: bash
         run: |
           set -euo pipefail
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+          import subprocess
+          import tempfile
+          from unittest.mock import patch
 
-          publish() {
-            local directory="$1" tag="$2" file name
-            local -a files=()
-            local -A names=()
-            [[ -d "$directory" ]] || { printf 'Missing plugin directory: %s\n' "$directory" >&2; return 1; }
-            while IFS= read -r -d '' file; do
-              name="${file##*/}"
-              if [[ -v 'names[$name]' ]]; then
-                printf 'Duplicate asset name: %s\n' "$name" >&2
-                return 1
-              fi
-              names["$name"]=1
-              files+=("$file")
-            done < <(find "$directory" -type f \( -name '*.plugin' -o -name '*.lpx' \) -print0)
-            if (( ${#files[@]} == 0 )); then
-              printf 'No plugin assets found.\n' >&2
-              return 1
-            fi
-            gh release create "$tag" --draft --target "$GITHUB_SHA" --title "$tag" --notes 'Plugin assets.' || return
-            gh release upload "$tag" "${files[@]}" || return
-            gh release edit "$tag" --draft=false --latest
-          }
+          def assets(root):
+              files = []
+              names = set()
+              if root.is_symlink():
+                  raise ValueError("Plugins must not be a symlink")
+              for directory, _, filenames in os.walk(root, followlinks=False):
+                  for filename in sorted(filenames):
+                      path = Path(directory) / filename
+                      if path.suffix not in {".plugin", ".lpx"} or path.is_symlink() or not path.is_file():
+                          continue
+                      if filename in names:
+                          raise ValueError(f"Duplicate asset basename: {filename}")
+                      # gh interprets # as an asset label separator, not a literal filename.
+                      if "#" in str(path):
+                          raise ValueError(f"Unsupported # in asset path: {path}")
+                      names.add(filename)
+                      files.append(str(path))
+              if not files:
+                  raise ValueError("No plugin assets found")
+              return sorted(files)
 
-          test_dir="$(mktemp -d)"
-          trap 'rm -rf "$test_dir"' EXIT
-          mkdir -p "$test_dir/assets/a" "$test_dir/assets/b"
-          : > "$test_dir/assets/a/test.plugin"
-          gh() {
-            printf '%s\n' "$2" >> "$test_dir/calls"
-            [[ "${FAIL_UPLOAD:-0}" != 1 || "$2" != upload ]]
-          }
-          publish "$test_dir/assets" test
-          [[ "$(cat "$test_dir/calls")" == $'create\nupload\nedit' ]]
-          : > "$test_dir/calls"
-          if (set -e; FAIL_UPLOAD=1 publish "$test_dir/assets" test); then exit 1; fi
-          [[ "$(cat "$test_dir/calls")" == $'create\nupload' ]]
-          : > "$test_dir/calls"
-          : > "$test_dir/assets/b/test.plugin"
-          if publish "$test_dir/assets" test; then exit 1; fi
-          [[ ! -s "$test_dir/calls" ]]
-          rm "$test_dir/assets/a/test.plugin" "$test_dir/assets/b/test.plugin"
-          if publish "$test_dir/assets" test; then exit 1; fi
-          [[ ! -s "$test_dir/calls" ]]
-          unset -f gh
+          def release(root, tag, commit):
+              files = assets(root)
+              subprocess.run(["gh", "release", "create", tag, "--draft", "--target", commit,
+                              "--title", tag, "--notes", f"Plugin files from {commit}."], check=True)
+              subprocess.run(["gh", "release", "upload", tag, *files], check=True)
+              subprocess.run(["gh", "release", "edit", tag, "--draft=false", "--latest"], check=True)
 
-          publish Plugins "plugins-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          def self_check():
+              with tempfile.TemporaryDirectory() as directory:
+                  root = Path(directory) / "Plugins"
+                  root.mkdir()
+                  with patch.object(subprocess, "run") as run:
+                      def rejects():
+                          run.reset_mock()
+                          try:
+                              release(root, "test", "commit")
+                          except ValueError:
+                              pass
+                          else:
+                              raise AssertionError("Invalid assets accepted")
+                          run.assert_not_called()
+
+                      rejects()
+                      (root / "one.plugin").write_text("one")
+                      (root / "nested").mkdir()
+                      (root / "nested" / "two.lpx").write_text("two")
+                      (root / "ignored.txt").write_text("ignored")
+                      (root / "link.plugin").symlink_to(root / "one.plugin")
+                      (root / "linked").symlink_to(root / "nested", target_is_directory=True)
+                      release(root, "test", "commit")
+                      calls = [call.args[0] for call in run.call_args_list]
+                      assert [call[2] for call in calls] == ["create", "upload", "edit"]
+                      assert calls[0][4:8] == ["--draft", "--target", "commit", "--title"]
+                      assert calls[1][4:] == sorted([str(root / "one.plugin"), str(root / "nested" / "two.lpx")])
+                      assert calls[2][4:] == ["--draft=false", "--latest"]
+                      for failed_step in (0, 1):
+                          run.reset_mock()
+                          run.side_effect = [None] * failed_step + [subprocess.CalledProcessError(1, "gh")]
+                          try:
+                              release(root, "test", "commit")
+                          except subprocess.CalledProcessError:
+                              pass
+                          else:
+                              raise AssertionError("Release failure ignored")
+                          assert run.call_count == failed_step + 1
+                      run.side_effect = None
+                      (root / "nested" / "one.plugin").write_text("duplicate")
+                      rejects()
+              print("Offline release checks passed")
+
+          self_check()
+          # Extract this run block and set RELEASE_PLUGINS_CHECK_ONLY=1 for offline checks.
+          if os.environ.get("RELEASE_PLUGINS_CHECK_ONLY") != "1":
+              commit = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+              tag = f"plugins-{os.environ['GITHUB_RUN_ID']}-{os.environ['GITHUB_RUN_ATTEMPT']}"
+              release(Path("Plugins"), tag, commit)
+          PY
