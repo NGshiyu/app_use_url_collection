@@ -1,0 +1,76 @@
+name: Release plugins
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'Plugins/**/*.plugin'
+      - 'Plugins/**/*.lpx'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-plugins
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate and publish plugins
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+
+          publish() {
+            local directory="$1" tag="$2" file name
+            local -a files=()
+            local -A names=()
+            [[ -d "$directory" ]] || { printf 'Missing plugin directory: %s\n' "$directory" >&2; return 1; }
+            while IFS= read -r -d '' file; do
+              name="${file##*/}"
+              if [[ -v 'names[$name]' ]]; then
+                printf 'Duplicate asset name: %s\n' "$name" >&2
+                return 1
+              fi
+              names["$name"]=1
+              files+=("$file")
+            done < <(find "$directory" -type f \( -name '*.plugin' -o -name '*.lpx' \) -print0)
+            if (( ${#files[@]} == 0 )); then
+              printf 'No plugin assets found.\n' >&2
+              return 1
+            fi
+            gh release create "$tag" --draft --target "$GITHUB_SHA" --title "$tag" --notes 'Plugin assets.' || return
+            gh release upload "$tag" "${files[@]}" || return
+            gh release edit "$tag" --draft=false --latest
+          }
+
+          test_dir="$(mktemp -d)"
+          trap 'rm -rf "$test_dir"' EXIT
+          mkdir -p "$test_dir/assets/a" "$test_dir/assets/b"
+          : > "$test_dir/assets/a/test.plugin"
+          gh() {
+            printf '%s\n' "$2" >> "$test_dir/calls"
+            [[ "${FAIL_UPLOAD:-0}" != 1 || "$2" != upload ]]
+          }
+          publish "$test_dir/assets" test
+          [[ "$(cat "$test_dir/calls")" == $'create\nupload\nedit' ]]
+          : > "$test_dir/calls"
+          if (set -e; FAIL_UPLOAD=1 publish "$test_dir/assets" test); then exit 1; fi
+          [[ "$(cat "$test_dir/calls")" == $'create\nupload' ]]
+          : > "$test_dir/calls"
+          : > "$test_dir/assets/b/test.plugin"
+          if publish "$test_dir/assets" test; then exit 1; fi
+          [[ ! -s "$test_dir/calls" ]]
+          rm "$test_dir/assets/a/test.plugin" "$test_dir/assets/b/test.plugin"
+          if publish "$test_dir/assets" test; then exit 1; fi
+          [[ ! -s "$test_dir/calls" ]]
+          unset -f gh
+
+          publish Plugins "plugins-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
