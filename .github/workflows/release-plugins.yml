@@ -30,8 +30,10 @@ jobs:
         run: |
           set -euo pipefail
           python3 - <<'PY'
+          import json
           import os
           from pathlib import Path
+          import re
           import subprocess
           import tempfile
           from unittest.mock import patch
@@ -59,14 +61,42 @@ jobs:
                   raise ValueError("No plugin assets found")
               return sorted(files)
 
+          def remote_tags():
+              pages = json.loads(subprocess.check_output(
+                  ["gh", "api", "--paginate", "--slurp", "repos/{owner}/{repo}/tags?per_page=100"], text=True))
+              return [item["name"] for page in pages for item in page]
+
+          def next_tag(tags):
+              return f"v{max((int(tag[1:]) for tag in tags if re.fullmatch(r'v[0-9]+', tag)), default=0) + 1}"
+
           def release(root, tag, commit):
               files = assets(root)
-              subprocess.run(["gh", "release", "create", tag, "--draft", "--target", commit,
+              # Claim the tag atomically; an existing ref must fail, never be reused or overwritten.
+              subprocess.run(["gh", "api", "--method", "POST", "repos/{owner}/{repo}/git/refs",
+                              "-f", f"ref=refs/tags/{tag}", "-f", f"sha={commit}"], check=True)
+              subprocess.run(["gh", "release", "create", tag, "--draft", "--verify-tag", "--target", commit,
                               "--title", tag, "--notes", f"Plugin files from {commit}."], check=True)
               subprocess.run(["gh", "release", "upload", tag, *files], check=True)
               subprocess.run(["gh", "release", "edit", tag, "--draft=false", "--latest"], check=True)
 
           def self_check():
+              assert next_tag([]) == "v1"
+              assert next_tag(["plugins-123-1", "v1.2.3", "V9", "v-2", "v3beta", "v４", "v9\n"]) == "v1"
+              assert next_tag(["v2", "plugins-123-1", "v10", "v1.2.3", "v003"]) == "v11"
+              assert next_tag(["v7", "v1", "v3"]) == "v8"
+              with patch.object(subprocess, "check_output", return_value='[[{"name":"v2"}],[{"name":"v10"}]]') as output:
+                  assert next_tag(remote_tags()) == "v11"
+                  output.assert_called_once_with(
+                      ["gh", "api", "--paginate", "--slurp", "repos/{owner}/{repo}/tags?per_page=100"],
+                      text=True,
+                  )
+                  output.side_effect = subprocess.CalledProcessError(1, "gh")
+                  try:
+                      remote_tags()
+                  except subprocess.CalledProcessError:
+                      pass
+                  else:
+                      raise AssertionError("Tag listing failure ignored")
               with tempfile.TemporaryDirectory() as directory:
                   root = Path(directory) / "Plugins"
                   root.mkdir()
@@ -98,11 +128,14 @@ jobs:
                       (root / "linked").symlink_to(root / "nested", target_is_directory=True)
                       release(root, "test", "commit")
                       calls = [call.args[0] for call in run.call_args_list]
-                      assert [call[2] for call in calls] == ["create", "upload", "edit"]
-                      assert calls[0][4:8] == ["--draft", "--target", "commit", "--title"]
-                      assert calls[1][4:] == sorted([str(root / "one.plugin"), str(root / "nested" / "two.lpx")])
-                      assert calls[2][4:] == ["--draft=false", "--latest"]
-                      for failed_step in (0, 1):
+                      assert calls[0] == ["gh", "api", "--method", "POST", "repos/{owner}/{repo}/git/refs",
+                                          "-f", "ref=refs/tags/test", "-f", "sha=commit"]
+                      assert [call[2] for call in calls[1:]] == ["create", "upload", "edit"]
+                      assert calls[1][4:10] == ["--draft", "--verify-tag", "--target", "commit", "--title", "test"]
+                      assert calls[2][4:] == sorted([str(root / "one.plugin"), str(root / "nested" / "two.lpx")])
+                      assert calls[3][4:] == ["--draft=false", "--latest"]
+                      assert all(call.kwargs["check"] for call in run.call_args_list)
+                      for failed_step in (0, 1, 2, 3):
                           run.reset_mock()
                           run.side_effect = [None] * failed_step + [subprocess.CalledProcessError(1, "gh")]
                           try:
@@ -121,6 +154,6 @@ jobs:
           # Extract this run block and set RELEASE_PLUGINS_CHECK_ONLY=1 for offline checks.
           if os.environ.get("RELEASE_PLUGINS_CHECK_ONLY") != "1":
               commit = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
-              tag = f"plugins-{os.environ['GITHUB_RUN_ID']}-{os.environ['GITHUB_RUN_ATTEMPT']}"
+              tag = next_tag(remote_tags())
               release(Path("Plugins"), tag, commit)
           PY
