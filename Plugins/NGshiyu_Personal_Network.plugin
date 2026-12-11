@@ -1,0 +1,90 @@
+#!name = 拾瑜的个人网络配置
+#!desc = 草案：集中维护 Claude、B站的指定 DNS，以及 Pinnace 的 MitM 排除；启用前核对各设备差异。
+#!author = NGshiyu
+#!author = Loon
+#!homepage = https://github.com/NGshiyu/app_use_url_collection/blob/main/Plugins/NGshiyu_Personal_Network.plugin
+#!icon = https://avatars.githubusercontent.com/u/87455554
+
+
+# 文档：https://nsloon.app/docs/Plugin/
+# 状态：仅生成草案，尚未接入主配置，也未在 Loon 中验证。
+# 来源：两台 Mac 当前的 Claude/B站 Host 配置；iOS 当前的 -pinnace。
+# 设备差异：iOS 当前没有这些 Claude/B站 Host，Mac 当前没有 -pinnace。
+# 因此三端启用本插件会统一这些例外，不是各端原行为的完整等价迁移。
+# 迁移时先确认插件已加载，再删除主配置中对应的重复项；保留备份。
+# 关闭插件不会撤销主配置或其他启用插件中的同名条目。
+
+# 可抽取范围：
+# [Host]：固定 IP、域名别名、域名或 SSID 指定 DNS。
+# [Mitm]：hostname，包括以 - 开头的排除项。
+# [Rule]、[Rewrite]、[Script]：可抽取；已有远程规则不在此重复。
+# [General]：bypass-tun、skip-proxy、real-ip，以及 dns/doh/doq/doh3-server。
+# include-tun 和插件 ipv6-vif=off 需要 Build 1007+；本草案未使用。
+# General 列表追加合并，不能靠插件删除主配置中的旧值。
+# disable-stun、udp-fallback-mode、全局 ip-mode 等未获支持的开关留主配置。
+
+# 暂不迁移：
+# DNS 服务的固定 IP 留主配置，避免关闭本插件时一并撤销引导映射。
+# *.orb.local 的固定 IP 与 server:system 重复定义，先确认所需行为。
+# boxjs.com 的 system DNS、iOS 的 SSID DNS 属设备专用项，留各端配置。
+# 尾网与 Ferry 的绕行、路由不纳入此草案，避免顺带改变现有连接路径。
+# 不收录节点凭据、订阅地址、CA 私钥或证书密码。
+
+[Host]
+# DoH/DoQ 服务器固定 IP（免引导解析，2026-11-02 添加）
+cloudflare-dns.com = 104.16.248.249
+security.cloudflare-dns.com = 1.1.1.2
+dns.google = 8.8.4.4
+doh.opendns.com = 146.112.41.2
+doh.familyshield.opendns.com = 146.112.41.3
+dns.quad9.net = 9.9.9.9
+dns.adguard-dns.com = 94.140.14.14
+*.orb.local = 127.0.0.1
+
+# OrbStack 本地容器域名走系统 DNS 解析（不走 DoH）
+# *.orb.local = server:system
+boxjs.com = server:system
+
+# Claude：保留现有根域和子域的指定 DNS。
+claude.ai = server:https://cloudflare-dns.com/dns-query
+*.claude.ai = server:https://cloudflare-dns.com/dns-query
+claude.com = server:https://cloudflare-dns.com/dns-query
+*.claude.com = server:https://cloudflare-dns.com/dns-query
+anthropic.com = server:https://cloudflare-dns.com/dns-query
+*.anthropic.com = server:https://cloudflare-dns.com/dns-query
+claudeusercontent.com = server:https://cloudflare-dns.com/dns-query
+*.claudeusercontent.com = server:https://cloudflare-dns.com/dns-query
+
+# B站：原样收纳 Mac 当前的六条子域映射，不扩大匹配范围。
+# 指定国内 DoH 不等于强制直连；实际出口仍由分流规则决定。
+# 此处不代表已经证实 DNS 污染或验证加载速度改善。
+*.bilibili.com = server:https://dns.alidns.com/dns-query
+*.bilivideo.com = server:https://dns.alidns.com/dns-query
+*.bilivideo.cn = server:https://dns.alidns.com/dns-query
+*.bilicdn1.com = server:https://dns.alidns.com/dns-query
+*.biliapi.net = server:https://dns.alidns.com/dns-query
+*.hdslb.com = server:https://dns.alidns.com/dns-query
+
+[Rule]
+DOMAIN-SUFFIX,dingtalk.com,DIRECT
+
+# 自部署应用 - Autowonder
+IP-CIDR,47.102.125.34/24,DIRECT
+DOMAIN-SUFFIX,alibaba-inc.com,DIRECT
+
+# Cloudflare的指定规则
+DOMAIN-SUFFIX,cloudflare-dns.com,✋美国手动策略
+DOMAIN-SUFFIX,dns.google,✋美国手动策略
+DOMAIN,dns.quad9.net,✋美国手动策略
+# DOMAIN-SUFFIX,icloud.com,DIRECT
+##中银香港 BOCHK
+DOMAIN-SUFFIX,bochk.com,DIRECT
+##ICBC 工银亚洲
+DOMAIN-SUFFIX,icbc.com.cn,DIRECT
+# 先匹配 .hk 域名
+DOMAIN-SUFFIX,hk,香港时延优选
+
+
+[Mitm]
+# 精确保留 iOS 已有的 Pinnace 排除项，不扩大为通配符。
+hostname = -pinnace
