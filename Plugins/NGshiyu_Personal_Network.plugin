@@ -1,7 +1,7 @@
 #!name = 拾瑜的个人网络配置
 #!desc = 集中维护Host、指定 DNS，以及 MitM 排除；启用前核对各设备差异。
 #!author = NGshiyu[https://github.com/NGshiyu]
-#!homepage = https://github.com/NGshiyu/app_use_url_collection/blob/main/Plugins/NGshiyu_Personal_Network.plugin
+#!homepage = https://github.com/NGshiyu/app_use_url_collection
 #!icon = https://avatars.githubusercontent.com/u/87455554
 #!tag = NGshiyu
 #!system = iOS,iPadOS,macOS,watchOS
@@ -18,9 +18,9 @@ doh.opendns.com = 146.112.41.2
 doh.familyshield.opendns.com = 146.112.41.3
 dns.quad9.net = 9.9.9.9
 dns.adguard-dns.com = 94.140.14.14
-*.orb.local = 127.0.0.1
 
 # OrbStack 本地容器域名走系统 DNS 解析（不走 DoH）
+*.orb.local = 127.0.0.1
 # *.orb.local = server:system
 boxjs.com = server:system
 
@@ -55,6 +55,7 @@ DOMAIN-SUFFIX,alibaba-inc.com,DIRECT
 DOMAIN-SUFFIX,cloudflare-dns.com,✋美国手动策略
 DOMAIN-SUFFIX,dns.google,✋美国手动策略
 DOMAIN,dns.quad9.net,✋美国手动策略
+
 # DOMAIN-SUFFIX,icloud.com,DIRECT
 ##中银香港 BOCHK
 DOMAIN-SUFFIX,bochk.com,DIRECT
