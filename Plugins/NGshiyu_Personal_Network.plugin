@@ -65,6 +65,8 @@ DOMAIN,dns.quad9.net,✋美国手动策略
 # 先匹配 .hk 域名
 DOMAIN-SUFFIX,hk,香港时延优选
 
+# MacOS 的 Pinnace走直连
+PROCESS-NAME,/Applications/PinnaceHost.app/,DIRECT
 
 [Mitm]
 # 精确保留 iOS 已有的 Pinnace 排除项，不扩大为通配符。
