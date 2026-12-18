@@ -44,6 +44,7 @@ claudeusercontent.com = server:https://cloudflare-dns.com/dns-query
 *.biliapi.net = server:https://dns.alidns.com/dns-query
 *.hdslb.com = server:https://dns.alidns.com/dns-query
 *.cn = server:https://dns.alidns.com/dns-query
+*.douyin.com = server:https://dns.alidns.com/dns-query
 
 [Rule]
 DOMAIN-SUFFIX,dingtalk.com,DIRECT
