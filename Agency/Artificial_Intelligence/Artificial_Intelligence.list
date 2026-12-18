@@ -1,24 +1,66 @@
 # CN禁用的大模型和应用等内容
 # Apple Intelligence / Siri / Relay rules
 # Route these domains to a supported-region proxy group, such as a US node.
-DOMAIN,guzzoni.apple.com
-DOMAIN-SUFFIX,smoot.apple.com
-DOMAIN,api-siri-prod.apple.com
-DOMAIN,seed.siri.apple.com
-DOMAIN,apple-relay.apple.com
-DOMAIN,apple-relay.cloudflare.com
-DOMAIN,apple-relay.fastly-edge.com
-DOMAIN,cp4.cloudflare.com
-DOMAIN,apple-relay.mask.apple-dns.net
-DOMAIN,mask-api.icloud.com
-DOMAIN,mask-api.fe2.apple-dns.net
-DOMAIN,apple-relay.akamaized.net
-DOMAIN,apple-carry-relay.cloudflare.com
-DOMAIN,gspe1-ssl.ls.apple.com
-DOMAIN,gateway.icloud.com
-DOMAIN,probe.icloud.com
-DOMAIN,metrics.icloud.com
-
+# DOMAIN,guzzoni.apple.com
+# DOMAIN-SUFFIX,smoot.apple.com
+# DOMAIN,api-siri-prod.apple.com
+# DOMAIN,seed.siri.apple.com
+# DOMAIN,apple-relay.apple.com
+# DOMAIN,apple-relay.cloudflare.com
+# DOMAIN,apple-relay.fastly-edge.com
+# DOMAIN,cp4.cloudflare.com
+# DOMAIN,apple-relay.mask.apple-dns.net
+# DOMAIN,mask-api.icloud.com
+# DOMAIN,mask-api.fe2.apple-dns.net
+# DOMAIN,apple-relay.akamaized.net
+# DOMAIN,apple-carry-relay.cloudflare.com
+# DOMAIN,gspe1-ssl.ls.apple.com
+# DOMAIN,gateway.icloud.com
+# DOMAIN,probe.icloud.com
+# DOMAIN,metrics.icloud.com
+# 
+#!name=Mac外区伴侣（Apple 外区生态置顶分流）
+#!desc=适用于 Surge for Mac / Shadowrocket 模块。Surge 请只开「增强模式」，关闭「设为系统代理」，并确保关闭 Apple MITM。
+# Apple 模型 / 系统更新静态 CDN（直连国内满速，防 Apple 智能卡 13%；资格与 Siri/PCC 仍走外区代理）
+DOMAIN-SUFFIX,cdn-apple.com,DIRECT
+# Apple 地图 / 定位 / 地理配置（去高德标 & 防黑格）
+DOMAIN-SUFFIX,ls.apple.com,PROXY
+# Apple News & News+
+DOMAIN-SUFFIX,news-edge.apple.com,PROXY
+DOMAIN-SUFFIX,news-events.apple.com,PROXY
+DOMAIN-SUFFIX,apple.news,PROXY
+# Siri / Spotlight 联网建议 / Apple Intelligence PCC 私有云中继
+DOMAIN,guzzoni.apple.com,PROXY
+DOMAIN-SUFFIX,smoot.apple.com,PROXY
+DOMAIN-SUFFIX,siri.apple.com,PROXY
+DOMAIN-SUFFIX,cp4.cloudflare.com,PROXY
+DOMAIN-SUFFIX,apple-relay.apple.com,PROXY
+DOMAIN-SUFFIX,apple-relay.cloudflare.com,PROXY
+DOMAIN-SUFFIX,apple-relay.fastly-edge.com,PROXY
+DOMAIN-SUFFIX,apple-relay.mask.apple-dns.net,PROXY
+# iCloud Private Relay / OHTTP 隐私中继
+DOMAIN-SUFFIX,mask.icloud.com,PROXY
+DOMAIN-SUFFIX,mask-h2.icloud.com,PROXY
+DOMAIN-SUFFIX,mask-api.icloud.com,PROXY
+DOMAIN-SUFFIX,mask-api.fe.apple-dns.net,PROXY
+DOMAIN-SUFFIX,mask.apple-dns.net,PROXY
+DOMAIN-SUFFIX,mask-t.apple-dns.net,PROXY
+# Siri ChatGPT 扩展（OpenAI，需避开香港/大陆节点）
+DOMAIN-SUFFIX,openai.com,PROXY
+DOMAIN-SUFFIX,chatgpt.com,PROXY
+DOMAIN-SUFFIX,oaiusercontent.com,PROXY
+# Apple TV+ / Books / Podcasts / Music
+DOMAIN-SUFFIX,tv.apple.com,PROXY
+DOMAIN-SUFFIX,uts-api.itunes.apple.com,PROXY
+DOMAIN-SUFFIX,books.apple.com,PROXY
+DOMAIN-SUFFIX,podcasts.apple.com,PROXY
+# 系统 AI 守护进程（防直连 17.0.0.0/8）
+PROCESS-NAME,assistantd,PROXY
+PROCESS-NAME,Siri,PROXY
+PROCESS-NAME,SiriPreferenceExtension,PROXY
+PROCESS-NAME,BlackPowderInferenceExtension,PROXY
+PROCESS-NAME,generativeexperiencesd,PROXY
+PROCESS-NAME,modelmanagerd,PROXY
 
 
 # Google Gemini
