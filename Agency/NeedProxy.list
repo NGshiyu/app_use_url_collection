@@ -5,3 +5,4 @@ DOMAIN-KEYWORD,huggingface
 DOMAIN-SUFFIX,linkedin.com
 DOMAIN-KEYWORD,pikpak
 DOMAIN-SUFFIX,github.com
+AND,((DOMAIN,github.com),(DEST-PORT,22))
