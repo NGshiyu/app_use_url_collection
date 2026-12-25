@@ -72,6 +72,7 @@ DOMAIN-SUFFIX,hk,香港时延优选
 # MacOS 的 Pinnace走直连
 PROCESS-NAME,/Applications/PinnaceHost.app/,DIRECT
 PROCESS-NAME,/Applications/qbittorrent.app/,DIRECT
+PROCESS-NAME,/Applications/PeerBanHelper/,DIRECT
 
 
 [Mitm]
